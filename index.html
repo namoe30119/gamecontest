@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>거지에서 공주까지: 로판 핑크 에디션</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&family=Black+Han+Sans&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1f1224 0%, #2e1738 50%, #170d1c 100%);
+            font-family: 'Jua', sans-serif;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* 로판 금장 테두리 컨테이너 (모든 기기 완벽 반응형) */
+        .game-container {
+            width: 100%;
+            max-width: 440px;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 820px;
+            background: #23122c;
+            border: 5px solid #e6ca65;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(230, 202, 101, 0.4), inset 0 0 15px rgba(255, 105, 180, 0.2);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media (min-width: 480px) {
+            .game-container {
+                border-radius: 24px;
+                border: 6px solid #e6ca65;
+            }
+        }
+
+        /* 모서리 금장 장식 */
+        .corner-ornament {
+            position: absolute;
+            width: 35px;
+            height: 35px;
+            border: 3px solid #e6ca65;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .top-left { top: 6px; left: 6px; border-right: none; border-bottom: none; }
+        .top-right { top: 6px; right: 6px; border-left: none; border-bottom: none; }
+        .bottom-left { bottom: 6px; left: 6px; border-right: none; border-top: none; }
+        .bottom-right { bottom: 6px; right: 6px; border-left: none; border-top: none; }
+
+        /* 상단 헤더 */
+        .header {
+            padding: 12px 15px 8px;
+            text-align: center;
+            background: linear-gradient(to bottom, rgba(255,105,180,0.15), transparent);
+            border-bottom: 2px dashed rgba(230,202,101,0.3);
+            flex-shrink: 0;
+        }
+
+        .title {
+            font-size: 20px;
+            color: #ff99cc;
+            text-shadow: 0 0 10px rgba(255,153,204,0.6), 0 2px 4px rgba(0,0,0,0.8);
+            margin: 0 0 4px 0;
+        }
+
+        .stage-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #e6ca65;
+            padding: 0 5px;
+        }
+
+        /* 다이아몬드 보석 인디케이터 */
+        .gems-bar {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+            margin-top: 6px;
+        }
+        .gem {
+            width: 12px;
+            height: 12px;
+            background: #44284d;
+            border: 1px solid #e6ca65;
+            transform: rotate(45deg);
+            transition: all 0.3s;
+        }
+        .gem.active {
+            background: #ff69b4;
+            box-shadow: 0 0 8px #ff69b4;
+        }
+
+        /* 캐릭터 & NPC 화면 영역 */
+        .visual-area {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, rgba(255,105,180,0.12) 0%, rgba(35,18,44,0.92) 72%);
+            overflow: hidden;
+            min-height: 190px;
+        }
+
+        /* 마법진 후광 애니메이션 */
+        .magic-circle {
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 2px dashed rgba(230,202,101,0.45);
+            border-radius: 50%;
+            animation: rotateCircle 20s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes rotateCircle {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .character-box {
+            width: 190px;
+            height: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            filter: drop-shadow(0 12px 18px rgba(0,0,0,0.55));
+            pointer-events: none;
+            animation: floatChar 3.2s ease-in-out infinite;
+        }
+        @keyframes floatChar {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* NPC 대화창 오버레이 */
+        .npc-box {
+            position: absolute;
+            bottom: 8px;
+            left: 12px;
+            right: 12px;
+            background: rgba(46, 23, 56, 0.95);
+            border: 2px solid #ff99cc;
+            border-radius: 12px;
+            padding: 8px 12px;
+            z-index: 5;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+            animation: fadeIn 0.4s ease;
+            pointer-events: auto;
+        }
+        .npc-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #2b1438;
+            border: 2px solid #e6ca65;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(230, 202, 101, 0.35);
+        }
+        .npc-dialogue {
+            font-size: 12px;
+            color: #ffe6f2;
+            line-height: 1.3;
+        }
+        .npc-name {
+            font-size: 11px;
+            color: #e6ca65;
+            margin-bottom: 2px;
+        }
+
+        /* 스토리 & 선택지 영역 */
+        .interaction-area {
+            padding: 12px 15px 15px;
+            background: rgba(25, 12, 32, 0.95);
+            border-top: 2px solid rgba(230,202,101,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 4;
+            flex-shrink: 0;
+        }
+
+        .story-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #ff69b4;
+            padding: 8px 10px;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+            line-height: 1.35;
+            color: #fce4ec;
+            min-height: 42px;
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #4a235a 0%, #31143c 100%);
+            border: 2px solid #ff99cc;
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #fff;
+            font-family: 'Jua', sans-serif;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 20;
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(135deg, #6c3483 0%, #4a235a 100%);
+            border-color: #e6ca65;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255,105,180,0.3);
+        }
+
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 오버레이 화면 (시작, 엔딩) */
+        .overlay-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(25, 12, 32, 0.96);
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .overlay-title {
+            font-size: 26px;
+            color: #ff69b4;
+            margin-bottom: 12px;
+            text-shadow: 0 0 15px rgba(255,105,180,0.6);
+        }
+
+        .overlay-desc {
+            font-size: 14px;
+            color: #e2cbef;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #ff69b4 0%, #c71585 100%);
+            border: 2px solid #e6ca65;
+            border-radius: 30px;
+            padding: 12px 32px;
+            color: white;
+            font-family: 'Jua', sans-serif;
+            font-size: 17px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255,105,180,0.6);
+            transition: all 0.2s;
+            z-index: 35;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(230,202,101,0.8);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 화면 흔들림 효과 */
+        .shake {
+            animation: shakeAnim 0.4s ease;
+        }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container" id="gameContainer">
+        <!-- 금장 모서리 -->
+        <div class="corner-ornament top-left"></div>
+        <div class="corner-ornament top-right"></div>
+        <div class="corner-ornament bottom-left"></div>
+        <div class="corner-ornament bottom-right"></div>
+
+        <!-- 상단 헤더 -->
+        <div class="header">
+            <h1 class="title">✨ 거지에서 공주까지 ✨</h1>
+            <div class="stage-info">
+                <span id="regressionBadge">1회차 로판 루트</span>
+                <span id="stageTitle">제 1단계</span>
+            </div>
+            <div class="gems-bar" id="gemsBar"></div>
+        </div>
+
+        <!-- 비주얼 영역 (캐릭터 & 마법진 & NPC) -->
+        <div class="visual-area">
+            <div class="magic-circle"></div>
+            <div class="character-box" id="characterBox"></div>
+
+            <!-- NPC 대화 상자 -->
+            <div class="npc-box hidden" id="npcBox">
+                <div class="npc-avatar" id="npcAvatar"></div>
+                <div>
+                    <div class="npc-name" id="npcName">시종장 세바스찬</div>
+                    <div class="npc-dialogue" id="npcDialogue">이런, 옷 꼬락서니 하고는!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 상호작용 영역 (스토리 & 선택지) -->
+        <div class="interaction-area">
+            <div class="story-box" id="storyBox">
+                스토리가 로딩중입니다...
+            </div>
+            <div class="choices-container" id="choicesContainer"></div>
+        </div>
+
+        <!-- 시작 화면 오버레이 -->
+        <div class="overlay-screen" id="startScreen">
+            <h2 class="overlay-title">👑 로판 공주 서바이벌 👑</h2>
+            <p class="overlay-desc">
+                콧물 흘리던 길거리 거지가 완벽한 황실 공주로 거듭나는 기상천외한 병맛 대모험!<br><br>
+                매 스테이지마다 헷갈리는 2가지 선택지 중 <strong>정답</strong>을 골라 끝까지 살아남으세요.<br>
+                중간에 실패하면 <strong>완전히 새로운 회귀 루트</strong>로 다시 시작됩니다!
+            </p>
+            <button class="action-btn" onclick="startGame()">운명의 시작 💖</button>
+        </div>
+
+        <!-- 게임 오버 / 성공 오버레이 -->
+        <div class="overlay-screen hidden" id="endScreen">
+            <h2 class="overlay-title" id="endTitle">공주되기 실패</h2>
+            <p class="overlay-desc" id="endDesc">잘못된 선택으로 인해 사형장에 끌려갔습니다...</p>
+            <button class="action-btn" id="endActionBtn" onclick="retryGame()">회귀하기 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStage = 1;
+        let regressionCount = 1;
+        const totalStages = 10;
+
+        const ROUTES = {
+            1: {
+                name: "1회차: 황실 입성 대소동",
+                stages: [
+                    {
+                        npc: { name: "시종장 세바스찬", text: "잠깐! 구걸하던 깡통을 당장 내려놓으시죠!" },
+                        story: "길바닥에서 구걸하던 당신 앞에 왕실 시종장이 나타났다. 첫인상을 결정할 행동은?",
+                        choices: [
+                            { text: "1. 세바스찬의 정수리를 찰싹 때리며 '너드남 재질이네' 아는 척하기", correct: false, failText: "시종장의 안경이 박살나며 즉시 지하 감옥으로 끌려갔습니다." },
+                            { text: "2. 깡통에 고인 빗물로 우아하게 세수하며 '오, 마이 갓세븐' 외치기", correct: true }
+                        ]
+                    },
+                    {
+                        npc: { name: "악역 영애 아리아나", text: "어머, 어디서 개천의 잡초 같은 게 기어 들어왔니?" },
+                        story: "사교계 파티에서 악역 영애가 드레스에 포도주를 쏟으려 한다. 어떻게 대처할까?",
+                        choices: [
+                            { text: "1. 포도주를 원샷하고 '캬~ 이 집 빈티지 좋네, 안주 없냐?' 당당하게 소리치기", correct: true },
+                            { text: "2. 영애의 뺨을 치고 '내 드레스는 구찌야 이 년아'라고 허세 부리기", correct: false, failText: "영애의 가문 군대에 의해 고등어 수송 트럭에 실려 추방당했습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "연금술사 루카스", text: "이 보라색 약물을 마시면 영원한 젊음을 얻을 수 있지." },
+                        story: "마탑의 괴짜 연금술사가 수상한 액체를 권한다.",
+                        choices: [
+                            { text: "1. '요즘 유행하는 마라탕후루네!' 국물까지 원샷하기", correct: false, failText: "온몸이 형광 핑크색 젤리로 변해 연금술사의 방 인테리어 소품이 되었습니다." },
+                            { text: "2. 연금술사 얼굴에 뿌리며 '네 피부 토너나 발라라' 팩폭 시전하기", correct: true }
+                        ]
+                    },
+                    {
+                        npc: { name: "북부 대공 카이저", text: "...눈빛이 마음에 드군. 내 품에 안겨라." },
+                        story: "얼음장 같은 북부 대공이 다가와 품에 안기라고 협박한다.",
+                        choices: [
+                            { text: "1. 냅다 대공의 패딩 지퍼를 올리며 '콧물 닦아라' 휴지 건네기", correct: true },
+                            { text: "2. 대공의 복부를 박치기로 가격하고 '이거 다 자해공갈이야!' 소리치기", correct: false, failText: "북부 대공의 썰매견 밥으로 던져졌습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "황실 집사 모모", text: "공주님, 오늘 아침 식사는 무엇으로 하시겠습니까?" },
+                        story: "아침 식단으로 기괴한 요리 두 가지가 올라왔다.",
+                        choices: [
+                            { text: "1. 민트초코 국물에 말아먹는 청국장 스콘", correct: false, failText: "식중독으로 3일 동안 침대 위에서 대롱대롱 뒹굴었습니다." },
+                            { text: "2. 에스프레소에 담근 반짝이는 진주 귀걸이 샐러드", correct: true }
+                        ]
+                    },
+                    {
+                        npc: { name: "궁중 화가 레오", text: "초상화를 그릴 테니 포즈를 잡아보세요." },
+                        story: "화가가 포즈를 요구한다.",
+                        choices: [
+                            { text: "1. 개구리 만세 포즈로 콧구멍을 양손으로 넓히기", correct: true },
+                            { text: "2. 조선시대 선비처럼 갓 쓰고 바둑 두기", correct: false, failText: "외국 사절단에게 '정신 나간 공주'로 소문이 나 영지 자격이 박탈당했습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "수석 재단사 코코", text: "드레스 가봉 시간입니다. 어떤 디자인이 좋습니까?" },
+                        story: "드레스 가봉 선택의 순간!",
+                        choices: [
+                            { text: "1. 김치찌개 국물이 스며든 묵은지 에디션 샤이니 드레스", correct: false, failText: "온 사교계에 김치 냄새를 풍기며 쫓겨났습니다." },
+                            { text: "2. 솜사탕 100개를 압축해 만든 핑크 볼가운 드레스", correct: true }
+                        ]
+                    },
+                    {
+                        npc: { name: "도서관 사서 클로이", text: "금서 구역에 들어오셨군요. 무슨 책을 보실 건가요?" },
+                        story: "금서 구역에서 마법책을 집어 들었다.",
+                        choices: [
+                            { text: "1. '월급 도둑 탈출하는 법' 완독하기", correct: true },
+                            { text: "2. '이세계 비둘기랑 대화하는 33가지 방법' 정독하기", correct: false, failText: "창가에 날아든 비둘기 떼 수백 마리와 평생 살게 되었습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "비밀의 정원 요정", text: "네가 정말 공주의 자격이 있는지 시험하겠다!" },
+                        story: "요정이 황금 사과를 내밀며 질문한다.",
+                        choices: [
+                            { text: "1. 사과를 바리깡으로 밀어버리며 '난 과일도 민머리가 좋다' 외치기", correct: false, failText: "요정의 저주로 사과 나무가 되어 영원히 뿌리박혔습니다." },
+                            { text: "2. 사과를 세로로 쪼개며 '반은 내 거, 반은 세무서 세금' 선언하기", correct: true }
+                        ]
+                    },
+                    {
+                        npc: { name: "국왕 폐하", text: "내 딸아, 드디어 마지막 관문이다!" },
+                        story: "국왕이 직접 내린 최종 관문이다. 왕관을 수여받는 올바른 자세는?",
+                        choices: [
+                            { text: "1. 왕관을 후라이팬 삼아 계란후라이를 부쳐 먹기", correct: false, failText: "국왕이 뒷목을 잡고 쓰러지며 공주 자격이 박탈당했습니다." },
+                            { text: "2. 우아하게 윙크를 날리며 '이 왕관 내일 당근마켓에 올릴게요' 농담 던지기", correct: true }
+                        ]
+                    }
+                ]
+            },
+            2: {
+                name: "2회차: 마탑과 대신관의 음모",
+                stages: [
+                    {
+                        npc: { name: "대신관 라파엘", text: "신성한 성전에 거지 발자국이라니!" },
+                        story: "성전에 들어선 당신에게 대신관이 시비를 건다.",
+                        choices: [
+                            { text: "1. 대신관 이마에 성수 대신 식혜 붓기", correct: true },
+                            { text: "2. 성당 바닥에 누워 '여기가 명당이네' 코골기", correct: false, failText: "이단자로 몰려 화형대 소시지가 되었습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "정령왕 실피드", text: "바람의 힘을 원하나, 인간?" },
+                        story: "바람의 정령왕이 나타났다.",
+                        choices: [
+                            { text: "1. 선풍기 약풍 버튼을 누르며 '시원하다 고맙다' 인사하기", correct: true },
+                            { text: "2. 정령왕의 머리채를 잡고 '선풍기 1단 틀었냐' 항의하기", correct: false, failText: "돌개바람에 휩쓸려 지평선 너머로 날아갔습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "흑마법사 데미안", text: "나의 어둠의 계약에 동참해라!" },
+                        story: "흑마법사가 영혼을 팔라고 협박한다.",
+                        choices: [
+                            { text: "1. 영혼 대신 안 쓰는 중고 공책을 팔기", correct: true },
+                            { text: "2. '어둠의 다크니스한 맛이 부족하네' 라면스프 타주기", correct: false, failText: "악마들도 입맛이 짜다며 도망쳐 버렸습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "기사단장 랜슬롯", text: "훈련장에서 칼을 뽑아라!" },
+                        story: "기사단장과의 검술 대결 상황.",
+                        choices: [
+                            { text: "1. 검 대신 대파를 뽑아 김장 김치 담그기", correct: true },
+                            { text: "2. 검을 입에 물고 뱀파이어 흉내 내기", correct: false, failText: "기사단장의 오글거림을 유발해 즉시 영창에 갇혔습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "상단 주인 이사벨", text: "보석을 고르시지요." },
+                        story: "황실 보석함에서 가장 빛나는 것을 골라야 한다.",
+                        choices: [
+                            { text: "1. 반짝이는 다이아몬드 대신 반짝이는 멸치볶음 집기", correct: false, failText: "고양이가 난입하여 온 몸을 할퀴고 지나갔습니다." },
+                            { text: "2. 사파이어 반지로 안경테 만들어 쓰기", correct: true }
+                        ]
+                    },
+                    {
+                        npc: { name: "왕비 마마", text: "내 딸이 맞는지 묻겠다. 태몽이 무엇이었느냐?" },
+                        story: "왕비의 날카로운 질문에 답해야 한다.",
+                        choices: [
+                            { text: "1. '꿈에 황금 돼지가 아니라 황금 삼겹살이 쌈장에 찍혀 나왔습니다'", correct: true },
+                            { text: "2. '꿈에 조인성이 나와서 저랑 삼계탕 먹었어요'", correct: false, failText: "왕비가 망연자실하며 궁궐 문을 잠가버렸습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "황태자 루카스", text: "내 동생이 될 자격이 있는가?" },
+                        story: "오만방자한 황태자가 시비를 건다.",
+                        choices: [
+                            { text: "1. 황태자 이마에 스티커 떼기 놀이 하기", correct: true },
+                            { text: "2. 황태자 멱살을 잡고 '오빠 용돈 좀' 구걸하기", correct: false, failText: "황실 예절 위반으로 즉시 구속되었습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "궁중 요리사 피에르", text: "오늘의 특선 요리입니다!" },
+                        story: "수상한 핑크빛 수프가 나왔다.",
+                        choices: [
+                            { text: "1. 수프에 딸기잼을 더 짜 넣고 '이게 로판이지!' 외치기", correct: false, failText: "미각 상실로 인해 후각과 미각을 동시에 잃었습니다." },
+                            { text: "2. 수프 그릇을 거울 삼아 머리 정돈하기", correct: true }
+                        ]
+                    },
+                    {
+                        npc: { name: "용의 후예 오닉스", text: "내 보물창고를 지키는 법을 알려주마." },
+                        story: "아기 드래곤이 불을 뿜으려 한다.",
+                        choices: [
+                            { text: "1. 마시멜로를 꼬챙이에 껴서 구워 먹기", correct: true },
+                            { text: "2. 드래곤 코에 휴지 꽂아주기", correct: false, failText: "드래곤의 재채기 한 방에 대기권 밖으로 날아갔습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "대제사장", text: "마지막 신성 시련을 통과하라." },
+                        story: "빛의 제단 위에서 빛을 받아야 한다.",
+                        choices: [
+                            { text: "1. 선글라스를 끼고 '자외선 차단 필수죠' 포즈 취하기", correct: true },
+                            { text: "2. 빛을 향해 '조명 좀 더 올려주세요, 역광이에요' 요구하기", correct: false, failText: "신성모독죄로 성전에서 쫓겨났습니다." }
+                        ]
+                    }
+                ]
+            },
+            3: {
+                name: "3회차: 빙의자들과 황금빛 무도회",
+                stages: [
+                    {
+                        npc: { name: "공작가 차남 에단", text: "거지 주제에 내 마차 앞을 가로막다니, 목숨이 아깝지 않나?" },
+                        story: "화려한 황금 마차가 당신 앞에 멈춰 섰다. 차남이 창문을 내리고 째려본다.",
+                        choices: [
+                            { text: "1. 마차 바퀴를 발로 차며 '이거 타이어 공기압 빠졌네, 정비소 가라' 훈수 두기", correct: true },
+                            { text: "2. 마차 지붕 위로 기어올라가 '오늘부터 여기가 내 원룸이다' 눕기", correct: false, failText: "마차의 고속 주행에 튕겨 나가 연못의 오리들과 합숙하게 되었습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "빙의자 영애 세레나", text: "혹시... 너도 한국에서 왔니? 엽기떡볶이 좋아해?" },
+                        story: "티타임 중 옆자리의 영애가 은밀하게 암호를 걸어온다.",
+                        choices: [
+                            { text: "1. '신전 떡볶이에 튀김 오뎅 필수죠' 눈빛으로 화답하기", correct: true },
+                            { text: "2. '저는 마라샹궈 4단계 아니면 취급 안 합니다' 멱살 잡기", correct: false, failText: "같은 빙의자에게 '맵부심 빌런'으로 손절당해 사교계에서 매장당했습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "상단주 카밀라", text: "이 양피지에 사인만 하면 평생 쓸 골드를 주마." },
+                        story: "수상한 계약서를 내미는 상단주. 어떻게 대처할까?",
+                        choices: [
+                            { text: "1. 계약서 뒷면에 치킨 쿠폰 도장 10개 찍어서 돌려주기", correct: false, failText: "위조문서 죄로 상단 지하 창고에서 평생 감자 껍질을 깎게 되었습니다." },
+                            { text: "2. '이자율이 연 20% 넘으면 불법 대부업이에요' 금융감독원 신고 협박하기", correct: true }
+                        ]
+                    },
+                    {
+                        npc: { name: "마탑주 벨제르", text: "내 수염을 건드린 자는 살아서 돌아가지 못했다!" },
+                        story: "바닥까지 끌리는 마탑주의 긴 수염을 실수로 밟고 말았다.",
+                        choices: [
+                            { text: "1. 수염을 양갈래로 땋아 리본을 묶어주며 '요즘 유행하는 히메컷이에요' 칭찬하기", correct: true },
+                            { text: "2. 가위를 꺼내 '여름인데 시원하게 투블럭 밀어드릴게요' 싹둑 자르기", correct: false, failText: "분노한 마탑주의 저주로 온몸에 수염이 자라는 털복숭이가 되었습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "황실 승마 교관", text: "가장 사나운 흑마를 길들여 보아라!" },
+                        story: "날뛰는 야생마 앞에 선 당신의 선택은?",
+                        choices: [
+                            { text: "1. 말 귀에 대고 '너도 월요일 출근하기 싫지?' 속삭이며 공감대 형성하기", correct: true },
+                            { text: "2. 말 등에 올라타 '이랴! 배달의 민족 주문 들어왔다!' 채찍질하기", correct: false, failText: "흑마가 뒷발길질로 당신을 이웃 제국 국경 너머까지 날려버렸습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "보석 감정사 쥘", text: "이 두 개의 왕관 중 진짜 황실의 보물을 골라보시죠." },
+                        story: "똑같이 생긴 왕관 두 개가 놓여 있다.",
+                        choices: [
+                            { text: "1. 이빨로 꽉 깨물어 보고 '이빨 자국 나면 순금, 부러지면 내 임플란트' 외치기", correct: true },
+                            { text: "2. 둘 다 주머니에 쑤셔 넣고 '원래 1+1 행사 상품이죠?' 도망치기", correct: false, failText: "근위병들에게 절도범으로 체포되어 쇠고랑을 찼습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "무도회 파트너 루시안", text: "저와 첫 춤을 추시겠습니까, 레이디?" },
+                        story: "화려한 왈츠 음악이 흘러나오는 무도회장 한가운데.",
+                        choices: [
+                            { text: "1. 우아하게 손을 잡는 척하다가 문워크로 백스텝 밟기", correct: true },
+                            { text: "2. 파트너를 업어치기로 메다꽂고 '유도 금메달 감이네' 박수치기", correct: false, failText: "무도회장이 아수라장이 되며 평생 무도회 출입 금지 명단에 올랐습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "예언가 마담 솔레유", text: "수정구슬 속에 그대의 미래가 보인다..." },
+                        story: "예언가가 심각한 표정으로 수정구슬을 들여다본다.",
+                        choices: [
+                            { text: "1. 수정구슬에 입김을 불어 닦아주며 '액정 필름 기포 꼈네요' 알려주기", correct: true },
+                            { text: "2. 수정구슬을 볼링공처럼 굴려 촛대를 스트라이크로 쓰러뜨리기", correct: false, failText: "신전 기물 파손죄로 평생 촛불 닦는 알바를 하게 되었습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "이웃 나라 왕자 테오", text: "나와 결혼해 준다면 내 나라의 절반을 주겠다!" },
+                        story: "이웃 나라 왕자가 무릎을 꿇고 청혼한다.",
+                        choices: [
+                            { text: "1. '절반 말고 재개발 구역 노른자 땅으로 등기부등본 떼오세요' 요구하기", correct: true },
+                            { text: "2. '왕자님 코털 삐져나왔어요' 손가락으로 쏙 뽑아주기", correct: false, failText: "왕자가 눈물을 흘리며 본국으로 귀환해 외교 문제가 발생했습니다." }
+                        ]
+                    },
+                    {
+                        npc: { name: "황태후 전하", text: "마지막 시험이다. 진정한 공주의 품격이란 무엇이냐?" },
+                        story: "황실의 최고 어른인 황태후가 최종 질문을 던진다.",
+                        choices: [
+                            { text: "1. '품격은 텅장에서 나오지 않고, 황실 법인카드 한도에서 나옵니다!' 당당히 외치기", correct: true },
+                            { text: "2. '사실 저 거지 출신이라 바닥 줍기가 특기입니다' 동전 줍기 시범 보이기", correct: false, failText: "황태후가 뒷목을 잡고 쓰러지며 공주 임명식이 취소되었습니다." }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        function getCurrentRoute() {
+            const routeKeys = Object.keys(ROUTES);
+            const routeIndex = ((regressionCount - 1) % routeKeys.length) + 1;
+            return ROUTES[routeIndex];
+        }
+
+        function renderCharacter(stageIndex) {
+            const box = document.getElementById('characterBox');
+            const s = Math.max(1, Math.min(10, stageIndex));
+
+            const logicalW = 240;
+            const logicalH = 264;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            box.innerHTML = `<canvas id="princessCanvas" style="width:198px;height:218px;display:block;"></canvas>`;
+            const canvas = document.getElementById('princessCanvas');
+            canvas.width = logicalW * dpr;
+            canvas.height = logicalH * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const palette = s === 1 ? {
+                hairBase: "#7a574e", hairShadow: "#422b26", hairLight: "#b08276", hairRim: "#ffe0eb",
+                irisTop: "#ff9eb9", irisMid: "#c93867", irisBot: "#3b0a1d", pupil: "#1c040e",
+                skinTop: "#fff4ec", skinMid: "#f7d4c2", skinShadow: "#e0b39e",
+                lipTop: "#c94a6c", lipBot: "#e06485", lipLine: "#5e1c2e",
+                liner: "#210913", brow: "#4f2f35",
+                ragBase: "#8a6246", ragDark: "#543926", ragLight: "#b88c6a", ragStitch: "#362113"
+            } : s <= 3 ? {
+                hairBase: "#d97e9a", hairShadow: "#8a4359", hairLight: "#f7b7cb", hairRim: "#ffffff",
+                irisTop: "#ffb5cc", irisMid: "#d93268", irisBot: "#470920", pupil: "#1f040f",
+                skinTop: "#fff6f0", skinMid: "#f9dacb", skinShadow: "#e3b5a3",
+                lipTop: "#d93b6b", lipBot: "#f55d8b", lipLine: "#69122d",
+                liner: "#1e0711", brow: "#633443",
+                dressTop: "#e68cab", dressBot: "#a8496e", trim: "#ffe28a", lace: "#fff7fa"
+            } : s <= 6 ? {
+                hairBase: "#ec8bac", hairShadow: "#9e4567", hairLight: "#ffc7db", hairRim: "#ffffff",
+                irisTop: "#ffc7d9", irisMid: "#e32d68", irisBot: "#520722", pupil: "#21030f",
+                skinTop: "#fff8f4", skinMid: "#fbddd2", skinShadow: "#e6b8a8",
+                lipTop: "#e3326b", lipBot: "#ff5c8d", lipLine: "#700e2d",
+                liner: "#1c050f", brow: "#6e3249",
+                dressTop: "#ff8fb8", dressBot: "#bd4278", trim: "#ffe07d", lace: "#fff9fc"
+            } : s <= 9 ? {
+                hairBase: "#f596b8", hairShadow: "#ad476e", hairLight: "#ffd4e5", hairRim: "#ffffff",
+                irisTop: "#ffd6e4", irisMid: "#eb2667", irisBot: "#590522", pupil: "#24020e",
+                skinTop: "#fffaf6", skinMid: "#fce1d7", skinShadow: "#e8b9a9",
+                lipTop: "#eb2868", lipBot: "#ff578c", lipLine: "#750a2c",
+                liner: "#1a040d", brow: "#752e4a",
+                dressTop: "#ff78aa", dressBot: "#b5336c", trim: "#ffd452", lace: "#ffffff"
+            } : {
+                hairBase: "#fa9ec0", hairShadow: "#b54873", hairLight: "#ffdeec", hairRim: "#ffffff",
+                irisTop: "#ffe0eb", irisMid: "#f02267", irisBot: "#610423", pupil: "#26020d",
+                skinTop: "#fffcfb", skinMid: "#fde4da", skinShadow: "#ebbcac",
+                lipTop: "#f22268", lipBot: "#ff528c", lipLine: "#7a082b",
+                liner: "#17030b", brow: "#7d2b4c",
+                dressTop: "#ff66a1", dressBot: "#ab2966", trim: "#ffd13b", lace: "#ffffff"
+            };
+
+            function fillCurve(buildFn, fillStyle) {
+                ctx.save();
+                ctx.beginPath();
+                buildFn(ctx);
+                ctx.closePath();
+                ctx.fillStyle = fillStyle;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function strokeCurve(buildFn, strokeStyle, width, cap = "round", join = "round", dash = []) {
+                ctx.save();
+                ctx.beginPath();
+                buildFn(ctx);
+                ctx.strokeStyle = strokeStyle;
+                ctx.lineWidth = width;
+                ctx.lineCap = cap;
+                ctx.lineJoin = join;
+                if (dash.length) ctx.setLineDash(dash);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 1. 배경 글로우 & 반짝이
+            const auraGrad = ctx.createRadialGradient(120, 118, 14, 120, 122, 112);
+            auraGrad.addColorStop(0, `rgba(255, 175, 215, ${0.14 + s * 0.02})`);
+            auraGrad.addColorStop(0.7, `rgba(255, 120, 180, ${0.05 + s * 0.01})`);
+            auraGrad.addColorStop(1, "rgba(255, 120, 180, 0)");
+            ctx.fillStyle = auraGrad;
+            ctx.beginPath();
+            ctx.arc(120, 122, 112, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (s >= 4) {
+                const sparkles = [
+                    { x: 38, y: 74, r: 4.2, minStage: 4 },
+                    { x: 202, y: 76, r: 5.0, minStage: 5 },
+                    { x: 196, y: 158, r: 3.8, minStage: 7 },
+                    { x: 42, y: 162, r: 3.6, minStage: 9 }
+                ];
+                sparkles.forEach((sp) => {
+                    if (s >= sp.minStage) {
+                        ctx.save();
+                        ctx.translate(sp.x, sp.y);
+                        ctx.fillStyle = "rgba(255, 244, 250, 0.85)";
+                        ctx.beginPath();
+                        ctx.moveTo(0, -sp.r * 1.5);
+                        ctx.quadraticCurveTo(0, 0, sp.r * 1.5, 0);
+                        ctx.quadraticCurveTo(0, 0, 0, sp.r * 1.5);
+                        ctx.quadraticCurveTo(0, 0, -sp.r * 1.5, 0);
+                        ctx.quadraticCurveTo(0, 0, 0, -sp.r * 1.5);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+            }
+
+            // 2. 뒷머리 & 웨이브 결
+            const hairGrad = ctx.createLinearGradient(120, 34, 120, 242);
+            hairGrad.addColorStop(0, palette.hairLight);
+            hairGrad.addColorStop(0.45, palette.hairBase);
+            hairGrad.addColorStop(1, palette.hairShadow);
+
+            const hairVol = Math.min(8, (s - 1) * 0.85);
+            const bottomY = 192 + hairVol * 2.2;
+
+            fillCurve((c) => {
+                c.moveTo(120, 35);
+                c.bezierCurveTo(70 - hairVol * 0.4, 35, 50 - hairVol * 0.5, 75, 53 - hairVol * 0.4, 134);
+                c.bezierCurveTo(55 - hairVol * 0.6, 166, 62 - hairVol * 0.5, bottomY, 79, bottomY - 4);
+                c.bezierCurveTo(96, bottomY - 12, 108, bottomY + 2, 120, bottomY - 3);
+                c.bezierCurveTo(132, bottomY + 2, 144, bottomY - 12, 161, bottomY - 4);
+                c.bezierCurveTo(178 + hairVol * 0.5, bottomY, 185 + hairVol * 0.6, 166, 187 + hairVol * 0.4, 134);
+                c.bezierCurveTo(190 + hairVol * 0.5, 75, 170 + hairVol * 0.4, 35, 120, 35);
+            }, hairGrad);
+
+            strokeCurve((c) => {
+                c.moveTo(64, 92);
+                c.bezierCurveTo(58, 124, 62, 158, 76, 186);
+            }, palette.hairShadow, 1.5);
+            strokeCurve((c) => {
+                c.moveTo(176, 92);
+                c.bezierCurveTo(182, 124, 178, 158, 164, 186);
+            }, palette.hairShadow, 1.5);
+
+            if (s >= 3) {
+                const waveReach = 178 + Math.min(18, s * 1.4);
+                [
+                    { y: 94, h: 18 },
+                    { y: 124, h: 22 },
+                    { y: 154, h: 20 }
+                ].forEach((wv, idx) => {
+                    if (s >= 3 + idx * 2) {
+                        fillCurve((c) => {
+                            c.moveTo(164, wv.y - 8);
+                            c.bezierCurveTo(waveReach, wv.y - 2, waveReach + 4, wv.y + wv.h, 162, wv.y + wv.h + 4);
+                            c.bezierCurveTo(waveReach - 6, wv.y + wv.h * 0.6, waveReach - 7, wv.y, 160, wv.y - 1);
+                        }, idx % 2 === 0 ? hairGrad : palette.hairLight);
+                    }
+                });
+            }
+
+            // 3. 목 & 의상
+            const skinGrad = ctx.createLinearGradient(120, 62, 120, 174);
+            skinGrad.addColorStop(0, palette.skinTop);
+            skinGrad.addColorStop(0.62, palette.skinMid);
+            skinGrad.addColorStop(1, palette.skinShadow);
+
+            fillCurve((c) => {
+                c.moveTo(109, 148);
+                c.lineTo(131, 148);
+                c.lineTo(133, 174);
+                c.lineTo(107, 174);
+            }, skinGrad);
+
+            fillCurve((c) => {
+                c.moveTo(109, 152);
+                c.quadraticCurveTo(120, 161, 131, 152);
+                c.lineTo(131, 161);
+                c.quadraticCurveTo(120, 167, 109, 161);
+            }, palette.skinShadow);
+
+            if (s === 1) {
+                fillCurve((c) => {
+                    c.moveTo(84, 170);
+                    c.quadraticCurveTo(120, 176, 156, 170);
+                    c.lineTo(165, 214);
+                    c.lineTo(153, 205);
+                    c.lineTo(143, 226);
+                    c.lineTo(129, 209);
+                    c.lineTo(117, 230);
+                    c.lineTo(102, 208);
+                    c.lineTo(88, 224);
+                    c.lineTo(75, 212);
+                }, palette.ragBase);
+
+                fillCurve((c) => {
+                    c.moveTo(84, 170);
+                    c.lineTo(99, 172);
+                    c.lineTo(92, 216);
+                    c.lineTo(75, 212);
+                }, palette.ragDark);
+                fillCurve((c) => {
+                    c.moveTo(142, 172);
+                    c.lineTo(156, 170);
+                    c.lineTo(165, 214);
+                    c.lineTo(148, 208);
+                }, palette.ragDark);
+
+                fillCurve((c) => {
+                    c.moveTo(87, 181);
+                    c.lineTo(109, 184);
+                    c.lineTo(106, 202);
+                    c.lineTo(85, 199);
+                }, palette.ragLight);
+                strokeCurve((c) => {
+                    c.rect(89, 183, 17, 16);
+                }, palette.ragStitch, 1.35, "round", "miter", [2.5, 2.5]);
+
+                strokeCurve((c) => {
+                    c.moveTo(81, 196);
+                    c.quadraticCurveTo(120, 203, 159, 196);
+                }, palette.ragStitch, 2.8);
+                strokeCurve((c) => {
+                    c.moveTo(136, 198);
+                    c.quadraticCurveTo(142, 212, 134, 222);
+                    c.moveTo(140, 198);
+                    c.quadraticCurveTo(148, 210, 144, 221);
+                }, palette.ragStitch, 2.0);
+
+                fillCurve((c) => {
+                    c.moveTo(145, 202);
+                    c.quadraticCurveTo(160, 205, 158, 220);
+                    c.quadraticCurveTo(146, 222, 142, 211);
+                }, palette.ragLight);
+            } else {
+                const skirtSpread = 8 + s * 2.1;
+                const skirtBottom = 248;
+
+                const dressGrad = ctx.createLinearGradient(120, 168, 120, skirtBottom);
+                dressGrad.addColorStop(0, palette.dressTop);
+                dressGrad.addColorStop(1, palette.dressBot);
+
+                fillCurve((c) => {
+                    c.moveTo(82, 170);
+                    c.quadraticCurveTo(120, 181, 158, 170);
+                    c.lineTo(166 + skirtSpread, skirtBottom);
+                    c.lineTo(74 - skirtSpread, skirtBottom);
+                }, dressGrad);
+
+                const puffR = 7.5 + s * 0.45;
+                fillCurve((c) => {
+                    c.ellipse(79, 176, puffR, puffR * 0.85, -0.25, 0, Math.PI * 2);
+                }, dressGrad);
+                fillCurve((c) => {
+                    c.ellipse(161, 176, puffR, puffR * 0.85, 0.25, 0, Math.PI * 2);
+                }, dressGrad);
+
+                fillCurve((c) => {
+                    c.moveTo(95, 173);
+                    c.lineTo(120, 205);
+                    c.lineTo(145, 173);
+                    c.quadraticCurveTo(120, 182, 95, 173);
+                }, palette.lace);
+
+                if (s >= 3) {
+                    fillCurve((c) => {
+                        c.moveTo(120, 183);
+                        c.lineTo(110, 177);
+                        c.lineTo(111, 189);
+                    }, palette.trim);
+                    fillCurve((c) => {
+                        c.moveTo(120, 183);
+                        c.lineTo(130, 177);
+                        c.lineTo(129, 189);
+                    }, palette.trim);
+                    ctx.fillStyle = "#e6194b";
+                    ctx.beginPath();
+                    ctx.arc(120, 183, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (s >= 4) {
+                    strokeCurve((c) => {
+                        c.moveTo(79 - skirtSpread * 0.35, 206);
+                        c.quadraticCurveTo(120, 195, 161 + skirtSpread * 0.35, 206);
+                    }, palette.trim, 2.3);
+                }
+                if (s >= 6) {
+                    [-26, -12, 12, 26].forEach((dx) => {
+                        strokeCurve((c) => {
+                            c.moveTo(120 + dx * 0.5, 196);
+                            c.quadraticCurveTo(120 + dx * 1.15, 222, 120 + dx * 1.45, 246);
+                        }, "rgba(255, 255, 255, 0.3)", 1.35);
+                    });
+                }
+                if (s >= 8) {
+                    strokeCurve((c) => {
+                        c.moveTo(76 - skirtSpread * 0.68, 226);
+                        c.quadraticCurveTo(120, 214, 164 + skirtSpread * 0.68, 226);
+                    }, "#fff0b3", 2.7);
+                }
+                if (s >= 10) {
+                    strokeCurve((c) => {
+                        c.moveTo(74 - skirtSpread, 244);
+                        c.lineTo(166 + skirtSpread, 244);
+                    }, "#ffd13b", 3.4);
+                }
+            }
+
+            // 4. 얼굴형
+            fillCurve((c) => {
+                c.moveTo(120, 56);
+                c.bezierCurveTo(85, 56, 77, 83, 79, 111);
+                c.bezierCurveTo(81, 134, 99, 152, 120, 158);
+                c.bezierCurveTo(141, 152, 159, 134, 161, 111);
+                c.bezierCurveTo(163, 83, 155, 56, 120, 56);
+            }, skinGrad);
+
+            fillCurve((c) => {
+                c.moveTo(80, 108);
+                c.bezierCurveTo(82, 132, 99, 151, 120, 158);
+                c.bezierCurveTo(104, 148, 89, 131, 85, 108);
+            }, "rgba(214, 152, 138, 0.22)");
+
+            fillCurve((c) => {
+                c.moveTo(160, 108);
+                c.bezierCurveTo(158, 132, 141, 151, 120, 158);
+                c.bezierCurveTo(136, 148, 151, 131, 155, 108);
+            }, "rgba(214, 152, 138, 0.22)");
+
+            [90, 150].forEach((bx) => {
+                const blushGrad = ctx.createRadialGradient(bx, 124, 1, bx, 124, 12);
+                blushGrad.addColorStop(0, `rgba(255, 102, 158, ${0.22 + s * 0.04})`);
+                blushGrad.addColorStop(1, "rgba(255, 102, 158, 0)");
+                ctx.fillStyle = blushGrad;
+                ctx.beginPath();
+                ctx.ellipse(bx, 124, 12, 6.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 5. 눈
+            function drawShoujoEye(cx, cy, dir) {
+                const rx = 10.6 + s * 0.28;
+                const ry = 8.5 + s * 0.3;
+
+                fillCurve((c) => {
+                    c.moveTo(cx - rx * 1.05, cy + 0.5);
+                    c.quadraticCurveTo(cx, cy - ry * 1.05, cx + rx * 1.05, cy + 0.5);
+                    c.quadraticCurveTo(cx, cy + ry * 1.05, cx - rx * 1.05, cy + 0.5);
+                }, "#fffbfd");
+
+                const irisGrad = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry);
+                irisGrad.addColorStop(0, palette.irisTop);
+                irisGrad.addColorStop(0.55, palette.irisMid);
+                irisGrad.addColorStop(1, palette.irisBot);
+
+                fillCurve((c) => {
+                    c.ellipse(cx, cy + 0.4, rx * 0.76, ry * 0.92, 0, 0, Math.PI * 2);
+                }, irisGrad);
+
+                const glowGrad = ctx.createRadialGradient(cx, cy + ry * 0.45, 0.5, cx, cy + ry * 0.45, rx * 0.65);
+                glowGrad.addColorStop(0, "rgba(255, 175, 205, 0.75)");
+                glowGrad.addColorStop(1, "rgba(255, 175, 205, 0)");
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + ry * 0.45, rx * 0.62, ry * 0.35, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                fillCurve((c) => {
+                    c.ellipse(cx, cy - 0.3, rx * 0.36, ry * 0.45, 0, 0, Math.PI * 2);
+                }, palette.pupil);
+
+                const mainSpX = cx - dir * rx * 0.36;
+                const mainSpY = cy - ry * 0.36;
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(mainSpX, mainSpY, 2.8 + s * 0.12, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (s >= 3) {
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+                    ctx.beginPath();
+                    ctx.arc(cx + dir * rx * 0.36, cy + ry * 0.36, 1.4 + s * 0.07, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const wingX = cx + dir * (rx + 7.5 + s * 0.45);
+                const wingY = cy - ry * 0.68 - (1.8 + s * 0.2);
+
+                strokeCurve((c) => {
+                    c.moveTo(cx - dir * (rx + 1.5), cy - ry * 0.2);
+                    c.quadraticCurveTo(cx, cy - ry * 1.18, cx + dir * (rx + 1.2), cy - ry * 0.35);
+                    c.quadraticCurveTo(cx + dir * (rx + 4.5), cy - ry * 0.62, wingX, wingY);
+                }, palette.liner, 2.5 + s * 0.1);
+
+                if (s >= 4) {
+                    strokeCurve((c) => {
+                        c.moveTo(cx - dir * rx * 0.35, cy + ry * 0.85);
+                        c.lineTo(cx - dir * rx * 0.48, cy + ry * 1.18);
+                    }, palette.liner, 1.25);
+                }
+            }
+
+            drawShoujoEye(98, 108, -1);
+            drawShoujoEye(142, 108, 1);
+
+            strokeCurve((c) => {
+                c.moveTo(85, 92);
+                c.quadraticCurveTo(97, 87, 108, 92.5);
+            }, palette.brow, 1.9);
+
+            strokeCurve((c) => {
+                c.moveTo(155, 92);
+                c.quadraticCurveTo(143, 87, 132, 92.5);
+            }, palette.brow, 1.9);
+
+            strokeCurve((c) => {
+                c.moveTo(119.5, 116);
+                c.lineTo(117.5, 122.5);
+                c.quadraticCurveTo(120, 124.2, 122.2, 122.5);
+            }, "rgba(186, 118, 104, 0.65)", 1.45);
+
+            // 입술
+            const lipW = 10.5 + s * 0.35;
+            const lipY = 135;
+
+            const lowerLipGrad = ctx.createLinearGradient(120, lipY, 120, lipY + 9);
+            lowerLipGrad.addColorStop(0, palette.lipBot);
+            lowerLipGrad.addColorStop(1, palette.lipTop);
+
+            fillCurve((c) => {
+                c.moveTo(120 - lipW, lipY - 0.5);
+                c.quadraticCurveTo(120 - lipW * 0.45, lipY - 2.6, 120, lipY - 1.1);
+                c.quadraticCurveTo(120 + lipW * 0.45, lipY - 2.6, 120 + lipW, lipY - 0.5);
+                c.quadraticCurveTo(120 + lipW * 0.55, lipY + 7.8, 120, lipY + 8.4);
+                c.quadraticCurveTo(120 - lipW * 0.55, lipY + 7.8, 120 - lipW, lipY - 0.5);
+            }, lowerLipGrad);
+
+            strokeCurve((c) => {
+                c.moveTo(120 - lipW * 0.92, lipY - 0.8);
+                c.quadraticCurveTo(120 - lipW * 0.35, lipY - 3.2, 120, lipY - 1.4);
+                c.quadraticCurveTo(120 + lipW * 0.35, lipY - 3.2, 120 + lipW * 0.92, lipY - 0.8);
+            }, palette.lipLine, 1.5);
+
+            if (s >= 3) {
+                fillCurve((c) => {
+                    c.moveTo(120 - lipW * 0.72, lipY + 0.3);
+                    c.quadraticCurveTo(120, lipY + 5.2, 120 + lipW * 0.72, lipY + 0.3);
+                    c.quadraticCurveTo(120, lipY + 1.8, 120 - lipW * 0.72, lipY + 0.3);
+                }, "rgba(255, 250, 252, 0.92)");
+            } else {
+                strokeCurve((c) => {
+                    c.moveTo(120 - lipW * 0.65, lipY + 0.8);
+                    c.quadraticCurveTo(120, lipY + 3.6, 120 + lipW * 0.65, lipY + 0.8);
+                }, palette.lipLine, 1.6);
+            }
+
+            fillCurve((c) => {
+                c.ellipse(120, lipY + 4.8, lipW * 0.42, 1.7, 0, 0, Math.PI * 2);
+            }, "rgba(255, 225, 236, 0.55)");
+
+            // 6. 두피부터 이마까지 끊김 없이 완벽하게 이어지는 풍성한 앞머리 & 옆머리
+            const bangsGrad = ctx.createLinearGradient(120, 34, 120, 118);
+            bangsGrad.addColorStop(0, palette.hairLight);
+            bangsGrad.addColorStop(0.45, palette.hairBase);
+            bangsGrad.addColorStop(1, palette.hairShadow);
+
+            fillCurve((c) => {
+                c.moveTo(120, 34);
+                c.bezierCurveTo(80, 34, 62, 62, 66, 108);
+                c.quadraticCurveTo(74, 102, 79, 92);
+                c.quadraticCurveTo(84, 103, 90, 95);
+                c.quadraticCurveTo(96, 102, 103, 93);
+                c.quadraticCurveTo(110, 100, 117, 91);
+                c.quadraticCurveTo(125, 101, 133, 93);
+                c.quadraticCurveTo(140, 103, 147, 94);
+                c.quadraticCurveTo(154, 104, 161, 92);
+                c.quadraticCurveTo(166, 102, 174, 108);
+                c.bezierCurveTo(178, 62, 160, 34, 120, 34);
+            }, bangsGrad);
+
+            [
+                { x1: 84, y1: 66, x2: 79, y2: 92 },
+                { x1: 95, y1: 60, x2: 90, y2: 95 },
+                { x1: 107, y1: 56, x2: 103, y2: 93 },
+                { x1: 120, y1: 55, x2: 117, y2: 91 },
+                { x1: 132, y1: 57, x2: 133, y2: 93 },
+                { x1: 144, y1: 61, x2: 147, y2: 94 },
+                { x1: 155, y1: 67, x2: 161, y2: 92 }
+            ].forEach((ln) => {
+                strokeCurve((c) => {
+                    c.moveTo(ln.x1, ln.y1);
+                    c.quadraticCurveTo((ln.x1 + ln.x2) * 0.5, (ln.y1 + ln.y2) * 0.52, ln.x2, ln.y2);
+                }, "rgba(66, 32, 46, 0.32)", 1.35);
+            });
+
+            fillCurve((c) => {
+                c.moveTo(76, 62);
+                c.bezierCurveTo(60, 96, 60, 146, 80, 184);
+                c.bezierCurveTo(84, 162, 82, 124, 83, 88);
+            }, hairGrad);
+
+            fillCurve((c) => {
+                c.moveTo(164, 62);
+                c.bezierCurveTo(180, 96, 180, 146, 160, 184);
+                c.bezierCurveTo(156, 162, 158, 124, 157, 88);
+            }, hairGrad);
+
+            strokeCurve((c) => {
+                c.moveTo(86, 64);
+                c.quadraticCurveTo(120, 54, 154, 64);
+            }, "rgba(255, 255, 255, 0.38)", 3.0);
+
+            // 7. 리본 & 왕관
+            if (s >= 5) {
+                const ribX = 144;
+                const ribY = 48;
+                const ribScale = 0.78 + Math.min(s, 10) * 0.03;
+                ctx.save();
+                ctx.translate(ribX, ribY);
+                ctx.scale(ribScale, ribScale);
+                fillCurve((c) => {
+                    c.moveTo(0, 0);
+                    c.quadraticCurveTo(-18, -12, -20, 6);
+                    c.quadraticCurveTo(-8, 10, 0, 0);
+                }, "#d91e36");
+                fillCurve((c) => {
+                    c.moveTo(0, 0);
+                    c.quadraticCurveTo(18, -12, 20, 6);
+                    c.quadraticCurveTo(8, 10, 0, 0);
+                }, "#d91e36");
+                ctx.fillStyle = "#8a0c1d";
+                ctx.beginPath();
+                ctx.arc(0, 0, 3.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            if (s >= 7) {
+                const crownGrad = ctx.createLinearGradient(92, 26, 148, 52);
+                crownGrad.addColorStop(0, "#f5cf58");
+                crownGrad.addColorStop(0.5, "#fff5b8");
+                crownGrad.addColorStop(1, "#d9a52b");
+
+                fillCurve((c) => {
+                    c.moveTo(94, 52);
+                    c.lineTo(90, 32);
+                    c.lineTo(105, 42);
+                    c.lineTo(120, 25);
+                    c.lineTo(135, 42);
+                    c.lineTo(150, 32);
+                    c.lineTo(146, 52);
+                }, crownGrad);
+
+                strokeCurve((c) => {
+                    c.moveTo(94, 52);
+                    c.lineTo(90, 32);
+                    c.lineTo(105, 42);
+                    c.lineTo(120, 25);
+                    c.lineTo(135, 42);
+                    c.lineTo(150, 32);
+                    c.lineTo(146, 52);
+                    c.closePath();
+                }, "#fff9d6", 1.3);
+
+                ctx.fillStyle = "#e6194b";
+                ctx.beginPath();
+                ctx.arc(120, 42, 3.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function renderNpcAvatar(npcName) {
+            const avatarBox = document.getElementById('npcAvatar');
+            let bgTop = "#4a335c";
+            let bgBot = "#241333";
+            let hairTop = "#6e5648";
+            let hairMain = "#3d2c24";
+            let hairShine = "#f5d7e3";
+            let eyeColor = "#5a3d7a";
+            let isMale = true;
+            let extraDetail = "";
+
+            if (npcName.includes("아리아나")) {
+                isMale = false;
+                bgTop = "#7a2c58"; bgBot = "#381029";
+                hairTop = "#ff99cc"; hairMain = "#d14d8d"; hairShine = "#ffffff";
+                eyeColor = "#c72c79";
+                extraDetail = `<path d="M16 14 L25 9 L34 14 L31 17 L19 17 Z" fill="#ffd966"/>`;
+            } else if (npcName.includes("카이저")) {
+                isMale = true;
+                bgTop = "#2c4c7e"; bgBot = "#12203b";
+                hairTop = "#8fb4e8"; hairMain = "#3a5a8c"; hairShine = "#e8f2ff";
+                eyeColor = "#4da6ff";
+                extraDetail = `<path d="M15 26 L18 27 M35 26 L32 27" stroke="#c8dcff" stroke-width="1.2" stroke-linecap="round"/>`;
+            } else if (npcName.includes("루카스")) {
+                isMale = true;
+                bgTop = "#5c3982"; bgBot = "#26123d";
+                hairTop = "#c9a3ff"; hairMain = "#6f42a8"; hairShine = "#f3e5ff";
+                eyeColor = "#b565ff";
+                extraDetail = `<circle cx="34" cy="24" r="2.2" fill="#ffd966" opacity="0.85"/>`;
+            } else if (npcName.includes("라파엘")) {
+                isMale = true;
+                bgTop = "#8c5627"; bgBot = "#3d210b";
+                hairTop = "#ffe082"; hairMain = "#d4942a"; hairShine = "#fffbe0";
+                eyeColor = "#42a5f5";
+                extraDetail = `<circle cx="25" cy="8" r="4.5" fill="none" stroke="#fff3a8" stroke-width="1.3"/>`;
+            } else if (npcName.includes("이사벨") || npcName.includes("왕비") || npcName.includes("클로이") || npcName.includes("요정")) {
+                isMale = false;
+                bgTop = "#753766"; bgBot = "#33142e";
+                hairTop = "#ffc2e2"; hairMain = "#b85c8a"; hairShine = "#ffffff";
+                eyeColor = "#b84ca8";
+                extraDetail = `<circle cx="15" cy="29" r="1.7" fill="#fff"/><circle cx="35" cy="29" r="1.7" fill="#fff"/>`;
+            } else if (npcName.includes("세바스찬") || npcName.includes("모모")) {
+                isMale = true;
+                bgTop = "#4a3c5e"; bgBot = "#1e162b";
+                hairTop = "#7a708c"; hairMain = "#3a3347"; hairShine = "#e0d8f0";
+                eyeColor = "#5e4b7d";
+                extraDetail = `<rect x="17" y="21" width="6.5" height="4.5" rx="1" fill="none" stroke="#ffd966" stroke-width="1"/><rect x="26.5" y="21" width="6.5" height="4.5" rx="1" fill="none" stroke="#ffd966" stroke-width="1"/><line x1="23.5" y1="23" x2="26.5" y2="23" stroke="#ffd966" stroke-width="1"/>`;
+            }
+
+            const hairShape = isMale
+                ? `<path d="M14 23 C14 11, 36 11, 36 23 C35 16, 30 14, 27 20 C25 14, 21 15, 19 20 C17 15, 14 17, 14 23 Z" fill="url(#npcHairGrad)"/>`
+                : `<path d="M13 24 C11 33, 13 42, 16 46 L34 46 C37 42, 39 33, 37 24 C36 11, 14 11, 13 24 Z" fill="url(#npcHairGrad)"/>`;
+
+            const frontBang = isMale
+                ? `<path d="M16 18 Q25 12 34 18" stroke="${hairShine}" stroke-width="1.3" fill="none" opacity="0.55" stroke-linecap="round"/>`
+                : `<path d="M15 21 C16 13, 34 13, 35 21 C32 16, 28 21, 25 16 C22 21, 18 16, 15 21 Z" fill="url(#npcHairGrad)"/><path d="M17 16 Q25 12 33 16" stroke="${hairShine}" stroke-width="1.4" fill="none" opacity="0.6" stroke-linecap="round"/>`;
+
+            avatarBox.innerHTML = `
+                <svg width="48" height="48" viewBox="0 0 50 50">
+                    <defs>
+                        <linearGradient id="npcBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="${bgTop}"/>
+                            <stop offset="100%" stop-color="${bgBot}"/>
+                        </linearGradient>
+                        <linearGradient id="npcHairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="${hairTop}"/>
+                            <stop offset="100%" stop-color="${hairMain}"/>
+                        </linearGradient>
+                        <linearGradient id="npcSkinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#fff0e4"/>
+                            <stop offset="100%" stop-color="#efc3aa"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="50" height="50" fill="url(#npcBgGrad)"/>
+                    ${!isMale ? hairShape : ''}
+                    <rect x="22" y="32" width="6" height="6" rx="2" fill="url(#npcSkinGrad)"/>
+                    <path d="M13 48 C15 39, 35 39, 37 48 Z" fill="${hairMain}" opacity="0.85"/>
+                    <path d="M16.5 21 C16.5 14, 33.5 14, 33.5 21 C33.5 28, 29.5 34, 25 35.5 C20.5 34, 16.5 28, 16.5 21 Z" fill="url(#npcSkinGrad)"/>
+                    <ellipse cx="21" cy="23.5" rx="2.3" ry="2.8" fill="${eyeColor}"/>
+                    <circle cx="20.2" cy="22.5" r="1.0" fill="#ffffff"/>
+                    <ellipse cx="29" cy="23.5" rx="2.3" ry="2.8" fill="${eyeColor}"/>
+                    <circle cx="28.2" cy="22.5" r="1.0" fill="#ffffff"/>
+                    <path d="M18.5 21.5 Q21 20 23.2 21.5" stroke="#1e0f1c" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                    <path d="M26.8 21.5 Q29 20 31.5 21.5" stroke="#1e0f1c" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                    <path d="M22.8 30 Q25 31.6 27.2 30" stroke="${isMale ? '#8c4a4a' : '#d6558b'}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                    ${isMale ? hairShape : ''}
+                    ${frontBang}
+                    ${extraDetail}
+                </svg>
+            `;
+        }
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            currentStage = 1;
+            loadStage();
+        }
+
+        function loadStage() {
+            const route = getCurrentRoute();
+            const stageData = route.stages[currentStage - 1];
+
+            document.getElementById('regressionBadge').innerText = `${regressionCount}회차 · ${route.name.replace(/^\d+회차:\s*/, '')}`;
+            document.getElementById('stageTitle').innerText = `제 ${currentStage}단계`;
+
+            updateGemsBar();
+            renderCharacter(currentStage);
+
+            const npcBox = document.getElementById('npcBox');
+            if (stageData.npc) {
+                npcBox.classList.remove('hidden');
+                document.getElementById('npcName').innerText = stageData.npc.name;
+                document.getElementById('npcDialogue').innerText = stageData.npc.text;
+                renderNpcAvatar(stageData.npc.name);
+            } else {
+                npcBox.classList.add('hidden');
+            }
+
+            document.getElementById('storyBox').innerText = stageData.story;
+
+            const container = document.getElementById('choicesContainer');
+            container.innerHTML = '';
+            stageData.choices.forEach((choice) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = choice.text;
+                btn.onclick = () => handleChoice(choice);
+                container.appendChild(btn);
+            });
+        }
+
+        function updateGemsBar() {
+            const bar = document.getElementById('gemsBar');
+            bar.innerHTML = '';
+            for (let i = 1; i <= totalStages; i++) {
+                const gem = document.createElement('div');
+                gem.className = `gem ${i < currentStage ? 'active' : ''}`;
+                bar.appendChild(gem);
+            }
+        }
+
+        function handleChoice(choice) {
+            if (choice.correct) {
+                currentStage++;
+                if (currentStage > totalStages) {
+                    triggerSuccessEnding();
+                } else {
+                    loadStage();
+                }
+            } else {
+                triggerGameOver(choice.failText || "잘못된 선택으로 인해 쫓겨났습니다!");
+            }
+        }
+
+        function triggerSuccessEnding() {
+            const endScreen = document.getElementById('endScreen');
+            document.getElementById('endTitle').innerText = "🎉 공주 등극 성공! 👑";
+            document.getElementById('endDesc').innerHTML = `
+                축하합니다! 10단계의 기상천외한 병맛 시험을 모두 헤쳐내고<br>
+                완벽하고 찬란한 황실 최고의 공주님으로 등극하셨습니다!<br><br>
+                <strong>"내일부터 출근 안 해도 되는 진짜 공주다!"</strong>
+            `;
+            const actionBtn = document.getElementById('endActionBtn');
+            actionBtn.innerText = "처음부터 다시 하기 🌸";
+            actionBtn.onclick = () => {
+                regressionCount = 1;
+                endScreen.classList.add('hidden');
+                startGame();
+            };
+            endScreen.classList.remove('hidden');
+        }
+
+        function triggerGameOver(failMsg) {
+            const container = document.getElementById('gameContainer');
+            container.classList.add('shake');
+            setTimeout(() => container.classList.remove('shake'), 400);
+
+            const endScreen = document.getElementById('endScreen');
+            document.getElementById('endTitle').innerText = "💔 공주되기 실패 💧";
+            document.getElementById('endDesc').innerHTML = `
+                ${failMsg}<br><br>
+                비참하게 길바닥으로 내쫓겼지만... <strong>회귀의 마법진</strong>이 발동됩니다!<br>
+                다시 도전하면 <strong>완전히 새로운 시나리오와 선택지</strong>가 열립니다!
+            `;
+            const actionBtn = document.getElementById('endActionBtn');
+            actionBtn.innerText = `회귀하기 (${regressionCount}회차 ➔ ${regressionCount + 1}회차) 🔄`;
+            actionBtn.onclick = () => {
+                regressionCount++;
+                currentStage = 1;
+                endScreen.classList.add('hidden');
+                loadStage();
+            };
+            endScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
